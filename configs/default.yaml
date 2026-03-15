@@ -1,0 +1,85 @@
+seed: 42
+output_dir: outputs
+
+data:
+  train_images: data/train/images
+  train_masks: data/train/masks
+  val_images: data/val/images
+  val_masks: data/val/masks
+  test_images: data/test/images
+  test_masks: data/test/masks
+  image_size: 256
+  num_workers: 4
+  normalize_mean: [0.485, 0.456, 0.406]
+  normalize_std: [0.229, 0.224, 0.225]
+
+preprocessing:
+  use_nlm: true
+  use_clahe: true
+  use_retinex: true
+  use_edge_smoothing: true
+  retinex_sigma: 15
+  gaussian_sigma: 1.2
+  bilateral_d: 7
+  bilateral_sigma_color: 40
+  bilateral_sigma_space: 15
+
+augmentation:
+  hflip_prob: 0.5
+  vflip_prob: 0.2
+  rotation_deg: 20
+  brightness_min: 0.8
+  brightness_max: 1.2
+  elastic_alpha: 20.0
+  elastic_sigma: 4.0
+  random_scale_min: 0.9
+  random_scale_max: 1.1
+
+model:
+  in_channels: 3
+  num_classes: 2
+  base_channels: 32
+  encoder_depth: 4
+  transformer_dim: 256
+  transformer_heads: 4
+  transformer_window: 4
+  transformer_shift: 2
+  dropout: 0.15
+  use_deep_supervision: true
+
+train:
+  epochs: 100
+  batch_size: 8
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  amp: true
+  early_stopping_patience: 15
+  dice_weight: 1.0
+  boundary_weight: 0.5
+  checkpoint_name: best_model.pt
+
+postprocessing:
+  min_area: 20
+  morph_kernel: 5
+  watershed_min_distance: 8
+  graph_refine: true
+  graph_centroid_distance: 35
+
+uncertainty:
+  mc_passes: 10
+
+swarm:
+  particles: 8
+  iterations: 8
+  pso_w: 0.7
+  pso_c1: 1.5
+  pso_c2: 1.5
+  qpso_beta: 0.75
+  de_F: 0.5
+  de_CR: 0.9
+  search_space:
+    learning_rate: [0.00003, 0.0003]
+    dice_weight: [0.5, 1.5]
+    boundary_weight: [0.1, 1.0]
+    dropout: [0.05, 0.3]
+    min_area: [10, 60]
